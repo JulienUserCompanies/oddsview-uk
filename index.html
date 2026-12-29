@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>OddsView UK — Best Price Finder</title>
+<style>
+  :root { --bg:#0a0e14; --panel:#121823; --border:#1f2a3a; --text:#e9edf4; --muted:#8a95a8; --green:#2ee6a6; --accent:#4f8cff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system, Inter, Segoe UI, sans-serif; }
+  .wrap { max-width:1000px; margin:0 auto; padding:28px 24px 60px; }
+  header { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+  h1 { font-size:20px; margin:0; display:flex; align-items:center; gap:10px; }
+  .logo { width:28px; height:28px; border-radius:7px; background:linear-gradient(135deg,var(--accent),#2ee6a6); }
+  .sub { color:var(--muted); font-size:13px; margin-bottom:22px; }
+  .event-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:16px; }
+  .event-head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:14px; }
+  .teams { font-size:16px; font-weight:600; }
+  .kickoff { color:var(--muted); font-size:12px; }
+  .outcomes { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .outcome { background:#0d1420; border:1px solid var(--border); border-radius:10px; padding:12px; }
+  .outcome .name { font-size:12px; color:var(--muted); margin-bottom:6px; }
+  .outcome .price { font-size:22px; font-weight:700; color:var(--green); }
+  .outcome .book { font-size:11px; color:var(--muted); margin-top:4px; }
+  .outcome .edge { font-size:11px; margin-top:6px; display:inline-block; padding:2px 7px; border-radius:10px; }
+  .edge.pos { background:rgba(46,230,166,.15); color:var(--green); }
+  .edge.neg { background:rgba(240,87,93,.1); color:#f0575d; }
+  .allprices { margin-top:10px; font-size:11px; color:var(--muted); }
+  .compliance { background:#171308; border:1px solid #3a3115; color:#e8c766; font-size:12px; border-radius:10px; padding:14px 16px; margin-top:24px; line-height:1.6; }
+  .badge18 { display:inline-block; background:#e8c766; color:#171308; font-weight:700; border-radius:4px; padding:1px 7px; margin-right:6px; font-size:11px; }
+  .status { color:var(--muted); font-size:12px; margin-bottom:14px; }
+  .status.live { color:var(--green); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span class="logo"></span> OddsView UK</h1>
+    <div style="color:var(--muted); font-size:12px;">Premier League</div>
+  </header>
+  <div class="sub">Best live prices across UK-licensed bookmakers</div>
+  <div class="status" id="dataStatus">Loading odds…</div>
+
+  <div id="events"></div>
+
+  <div class="compliance" id="complianceBox">
+    <span class="badge18">18+</span> Loading responsible-gambling notice…
+  </div>
+</div>
+
+<script>
+async function loadOdds() {
+  try {
+    const res = await fetch('/api/odds/soccer_epl');
+    const events = await res.json();
+    const statusEl = document.getElementById('dataStatus');
+    statusEl.textContent = events.length ? `${events.length} fixture(s) loaded — live best prices below` : 'No fixtures available right now';
+    statusEl.classList.add('live');
+
+    const container = document.getElementById('events');
+    container.innerHTML = events.map(ev => `
+      <div class="event-card">
+        <div class="event-head">
+          <div class="teams">${ev.homeTeam} vs ${ev.awayTeam}</div>
+          <div class="kickoff">${new Date(ev.commenceTime).toLocaleString('en-GB')}</div>
+        </div>
+        <div class="outcomes">
+          ${ev.analysis.map(o => `
+            <div class="outcome">
+              <div class="name">${o.outcome}</div>
+              <div class="price">${o.bestOdds.toFixed(2)}</div>
+              <div class="book">${o.bestBookmaker}</div>
+              <span class="edge ${o.edgePercent >= 0 ? 'pos' : 'neg'}">${o.edgePercent >= 0 ? '+' : ''}${o.edgePercent.toFixed(1)}% vs consensus</span>
+              <div class="allprices">${o.allPrices.map(a => `${a.bookmaker}: ${a.price.toFixed(2)}`).join(' · ')}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `).join('');
+  } catch (err) {
+    document.getElementById('dataStatus').textContent = 'Could not load odds: ' + err.message;
+  }
+}
+
+async function loadCompliance() {
+  try {
+    const res = await fetch('/api/compliance-notice');
+    const data = await res.json();
+    document.getElementById('complianceBox').innerHTML = `<span class="badge18">18+</span> ${data.notice}`;
+  } catch (err) {
+    // fail quietly, compliance box keeps its default text
+  }
+}
+
+loadOdds();
+loadCompliance();
+</script>
+</body>
+</html>
