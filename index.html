@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OddsView UK — Best Price Finder</title>
 <style>
   :root { --bg:#0a0e14; --panel:#121823; --border:#1f2a3a; --text:#e9edf4; --muted:#8a95a8; --green:#2ee6a6; --accent:#4f8cff; }
@@ -31,6 +32,29 @@
   .status.live { color:var(--green); }
   .bet-btn { display:inline-block; margin-top:8px; background:var(--accent); color:#fff; text-decoration:none; font-size:12px; font-weight:600; padding:6px 10px; border-radius:7px; }
   .bet-btn:hover { opacity:.88; }
+
+  /* --- Responsive: tablet and down --- */
+  @media (max-width: 760px) {
+    .wrap { padding:20px 16px 48px; }
+    h1 { font-size:18px; }
+    .outcomes { grid-template-columns:1fr 1fr; }
+  }
+
+  /* --- Responsive: phones --- */
+  @media (max-width: 520px) {
+    .wrap { padding:16px 12px 40px; }
+    header { flex-wrap:wrap; gap:4px; }
+    h1 { font-size:17px; }
+    .event-card { padding:14px; border-radius:12px; }
+    .event-head { flex-direction:column; align-items:flex-start; gap:2px; margin-bottom:12px; }
+    .teams { font-size:15px; }
+    .outcomes { grid-template-columns:1fr; gap:10px; }
+    .outcome { padding:14px; }
+    .outcome .price { font-size:24px; }
+    .bet-btn { display:block; text-align:center; padding:11px 10px; font-size:13px; margin-top:10px; }
+    .allprices { line-height:1.6; }
+    .compliance { padding:12px 14px; font-size:11px; }
+  }
 </style>
 </head>
 <body>
