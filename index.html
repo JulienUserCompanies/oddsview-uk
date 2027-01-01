@@ -29,6 +29,8 @@
   .badge18 { display:inline-block; background:#e8c766; color:#171308; font-weight:700; border-radius:4px; padding:1px 7px; margin-right:6px; font-size:11px; }
   .status { color:var(--muted); font-size:12px; margin-bottom:14px; }
   .status.live { color:var(--green); }
+  .bet-btn { display:inline-block; margin-top:8px; background:var(--accent); color:#fff; text-decoration:none; font-size:12px; font-weight:600; padding:6px 10px; border-radius:7px; }
+  .bet-btn:hover { opacity:.88; }
 </style>
 </head>
 <body>
@@ -49,6 +51,15 @@
 </div>
 
 <script>
+// Every outbound bet link routes through our own /api/click redirect rather than
+// linking straight to the bookmaker — this is what lets us log which bookmaker,
+// fixture and outcome a click came from, which you need for both affiliate
+// attribution and for working out which operators/markets actually convert.
+function clickUrl(bookmaker, fixtureId, outcome) {
+  const params = new URLSearchParams({ bookmaker, fixtureId: fixtureId || '', outcome: outcome || '' });
+  return `/api/click?${params}`;
+}
+
 async function loadOdds() {
   try {
     const res = await fetch('/api/odds/soccer_epl');
@@ -71,6 +82,7 @@ async function loadOdds() {
               <div class="price">${o.bestOdds.toFixed(2)}</div>
               <div class="book">${o.bestBookmaker}</div>
               <span class="edge ${o.edgePercent >= 0 ? 'pos' : 'neg'}">${o.edgePercent >= 0 ? '+' : ''}${o.edgePercent.toFixed(1)}% vs consensus</span>
+              <a class="bet-btn" href="${clickUrl(o.bestBookmaker, ev.id, o.outcome)}" target="_blank" rel="nofollow sponsored noopener">Bet at ${o.bestBookmaker} →</a>
               <div class="allprices">${o.allPrices.map(a => `${a.bookmaker}: ${a.price.toFixed(2)}`).join(' · ')}</div>
             </div>
           `).join('')}
