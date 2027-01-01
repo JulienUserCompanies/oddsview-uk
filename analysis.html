@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How It Works — OddsView UK</title>
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+
+<header class="topnav">
+  <div class="topnav-inner">
+    <a class="brand" href="/"><span class="logo"></span> OddsView UK</a>
+    <nav class="navlinks">
+      <a href="/">Home</a>
+      <a href="/football.html">Football</a>
+      <a href="/tennis.html">Tennis</a>
+      <a href="/basketball.html">Basketball</a>
+      <a href="/horse-racing.html">Horse Racing</a>
+      <a href="/analysis.html" class="active">How It Works</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="section-title" style="margin-top:28px;">📊 How the numbers work</div>
+  <div class="section-sub">Pick a live fixture below to see the actual math behind "best price" and "edge %", worked out from real bookmaker quotes.</div>
+
+  <div class="analysis-controls">
+    <label for="fixtureSelect" style="font-size:13px; color:var(--muted);">Fixture:</label>
+    <select id="fixtureSelect"></select>
+  </div>
+
+  <div id="charts"></div>
+
+  <div class="chart-card">
+    <h3>The math, explained</h3>
+    <div class="chart-note">Four concepts, in the order the pipeline actually applies them.</div>
+
+    <div class="math-box">
+      <strong>1. Implied probability</strong> — every decimal odds price implies a probability. A price of 2.00 implies a 50% chance; a price of 1.50 implies 66.7%.
+      <br><code>implied probability = 1 ÷ decimal odds</code>
+    </div>
+    <div class="math-box">
+      <strong>2. Consensus probability</strong> — average the implied probability for an outcome across every bookmaker quoting it. This approximates the "true" chance, independent of any one bookmaker's opinion or margin.
+      <br><code>consensus = average(1 ÷ price) across all bookmakers</code>
+    </div>
+    <div class="math-box">
+      <strong>3. Edge %</strong> — how much better the best available price is than what the consensus probability implies you "should" get. A positive edge means you're being paid more than the market's average view of the true chance.
+      <br><code>edge % = (consensus − best price's implied probability) ÷ consensus × 100</code>
+    </div>
+    <div class="math-box">
+      <strong>4. Overround (bookmaker margin)</strong> — for one bookmaker, add up the implied probability of <em>every</em> outcome in the match. A fair market sums to 100%; real bookmakers always sum to slightly more — that extra is their built-in margin ("vig" or "juice"). The chart below computes this live per bookmaker for the selected fixture — lower is better for the bettor.
+      <br><code>overround = Σ (1 ÷ price) for every outcome, one bookmaker</code>
+    </div>
+  </div>
+
+  <div class="compliance" id="complianceBox">
+    <span class="badge18">18+</span> Loading responsible-gambling notice…
+  </div>
+</div>
+
+<script src="/js/common.js"></script>
+<script>
+let fixtures = [];
+
+function renderBarChart(container, items, { unit = '', highlightBest = true } = {}) {
+  const max = Math.max(...items.map(i => i.value));
+  container.innerHTML = items.map(i => {
+    const pct = max > 0 ? Math.max(6, (i.value / max) * 100) : 0;
+    const best = highlightBest && i.isBest;
+    return `
+      <div class="bar-row">
+        <div class="label">${i.label}</div>
+        <div class="track">
+          <div class="fill" style="width:${pct}%; background:${best ? 'var(--green)' : 'var(--accent)'};">${i.displayValue}${unit}</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderFixture(ev) {
+  const chartsEl = document.getElementById('charts');
+  chartsEl.innerHTML = '';
+
+  // --- Chart 1 per outcome: price spread across bookmakers ---
+  ev.analysis.forEach(o => {
+    const card = document.createElement('div');
+    card.className = 'chart-card';
+    const bestPrice = Math.max(...o.allPrices.map(a => a.price));
+    card.innerHTML = `
+      <h3>${o.outcome} — price spread across bookmakers</h3>
+      <div class="chart-note">Consensus implied probability: ${(o.consensusImpliedProb * 100).toFixed(1)}% · Best price edge: ${o.edgePercent >= 0 ? '+' : ''}${o.edgePercent.toFixed(1)}%</div>
+      <div class="bars"></div>
+    `;
+    chartsEl.appendChild(card);
+    const sorted = [...o.allPrices].sort((a, b) => b.price - a.price);
+    renderBarChart(card.querySelector('.bars'), sorted.map(a => ({
+      label: a.bookmaker,
+      value: a.price,
+      displayValue: a.price.toFixed(2),
+      isBest: a.price === bestPrice,
+    })));
+  });
+
+  // --- Chart 2: overround (book margin) per bookmaker for this fixture ---
+  const byBookmaker = {};
+  ev.analysis.forEach(o => {
+    o.allPrices.forEach(a => {
+      byBookmaker[a.bookmaker] = byBookmaker[a.bookmaker] || {};
+      byBookmaker[a.bookmaker][o.outcome] = a.price;
+    });
+  });
+  const overroundCard = document.createElement('div');
+  overroundCard.className = 'chart-card';
+  overroundCard.innerHTML = `
+    <h3>Bookmaker margin (overround) on this fixture</h3>
+    <div class="chart-note">Lower % = less margin baked into the price = better value for you, on average, across all outcomes.</div>
+    <div class="bars"></div>
+  `;
+  chartsEl.appendChild(overroundCard);
+  const outcomeNames = ev.analysis.map(o => o.outcome);
+  const overroundItems = Object.entries(byBookmaker)
+    .filter(([, prices]) => outcomeNames.every(n => prices[n]))
+    .map(([bookmaker, prices]) => {
+      const overround = outcomeNames.reduce((sum, n) => sum + 1 / prices[n], 0) * 100;
+      return { label: bookmaker, value: overround, displayValue: overround.toFixed(1), isBest: false };
+    })
+    .sort((a, b) => a.value - b.value);
+  if (overroundItems.length) overroundItems[0].isBest = true;
+  renderBarChart(overroundCard.querySelector('.bars'), overroundItems, { unit: '%' });
+}
+
+async function init() {
+  try {
+    const res = await fetch('/api/odds/soccer_epl');
+    fixtures = await res.json();
+    const select = document.getElementById('fixtureSelect');
+    if (!fixtures.length) {
+      document.getElementById('charts').innerHTML = `<div class="empty-state"><span class="big">📭</span>No live fixtures to analyse right now — check back soon.</div>`;
+      return;
+    }
+    select.innerHTML = fixtures.map((ev, i) => `<option value="${i}">${ev.homeTeam} vs ${ev.awayTeam}</option>`).join('');
+    select.addEventListener('change', () => renderFixture(fixtures[select.value]));
+    renderFixture(fixtures[0]);
+  } catch (err) {
+    document.getElementById('charts').innerHTML = `<div class="empty-state">Could not load odds: ${err.message}</div>`;
+  }
+}
+init();
+</script>
+</body>
+</html>

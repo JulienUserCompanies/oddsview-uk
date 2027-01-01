@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Football Odds — OddsView UK</title>
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+
+<header class="topnav">
+  <div class="topnav-inner">
+    <a class="brand" href="/"><span class="logo"></span> OddsView UK</a>
+    <nav class="navlinks">
+      <a href="/">Home</a>
+      <a href="/football.html" class="active">Football</a>
+      <a href="/tennis.html">Tennis</a>
+      <a href="/basketball.html">Basketball</a>
+      <a href="/horse-racing.html">Horse Racing</a>
+      <a href="/analysis.html">How It Works</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="section-title" style="margin-top:28px;">⚽ Football — Premier League</div>
+  <div class="sub">Best live prices across UK-licensed bookmakers</div>
+  <div class="sub" style="margin-top:-16px;">OddsView UK may earn a commission when you click through to a bookmaker.</div>
+  <div class="status" id="dataStatus">Loading odds…</div>
+
+  <div id="events"></div>
+
+  <div class="compliance" id="complianceBox">
+    <span class="badge18">18+</span> Loading responsible-gambling notice…
+  </div>
+</div>
+
+<script src="/js/common.js"></script>
+<script>
+async function loadOdds() {
+  try {
+    const res = await fetch('/api/odds/soccer_epl');
+    const events = await res.json();
+    const statusEl = document.getElementById('dataStatus');
+    statusEl.textContent = events.length ? `${events.length} fixture(s) loaded — live best prices below` : 'No fixtures available right now';
+    statusEl.classList.add('live');
+
+    const container = document.getElementById('events');
+    container.innerHTML = events.length ? events.map(ev => `
+      <div class="event-card">
+        <div class="event-head">
+          <div class="teams">${ev.homeTeam} vs ${ev.awayTeam}</div>
+          <div class="kickoff">${new Date(ev.commenceTime).toLocaleString('en-GB')}</div>
+        </div>
+        <div class="outcomes">
+          ${ev.analysis.map(o => `
+            <div class="outcome">
+              <div class="name">${o.outcome}</div>
+              <div class="price">${o.bestOdds.toFixed(2)}</div>
+              <div class="book">${o.bestBookmaker}</div>
+              <span class="edge ${o.edgePercent >= 0 ? 'pos' : 'neg'}">${o.edgePercent >= 0 ? '+' : ''}${o.edgePercent.toFixed(1)}% vs consensus</span>
+              <a class="bet-btn" href="${clickUrl(o.bestBookmaker, ev.id, o.outcome)}" target="_blank" rel="nofollow sponsored noopener">Bet at ${o.bestBookmaker} →</a>
+              <div class="allprices">${o.allPrices.map(a => `${a.bookmaker}: ${a.price.toFixed(2)}`).join(' · ')}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `).join('') : `<div class="empty-state"><span class="big">📭</span>No fixtures available right now — check back soon.</div>`;
+  } catch (err) {
+    document.getElementById('dataStatus').textContent = 'Could not load odds: ' + err.message;
+  }
+}
+loadOdds();
+</script>
+</body>
+</html>

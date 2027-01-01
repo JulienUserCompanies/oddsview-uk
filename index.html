@@ -4,96 +4,81 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OddsView UK — Best Price Finder</title>
-<style>
-  :root { --bg:#0a0e14; --panel:#121823; --border:#1f2a3a; --text:#e9edf4; --muted:#8a95a8; --green:#2ee6a6; --accent:#4f8cff; }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system, Inter, Segoe UI, sans-serif; }
-  .wrap { max-width:1000px; margin:0 auto; padding:28px 24px 60px; }
-  header { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
-  h1 { font-size:20px; margin:0; display:flex; align-items:center; gap:10px; }
-  .logo { width:28px; height:28px; border-radius:7px; background:linear-gradient(135deg,var(--accent),#2ee6a6); }
-  .sub { color:var(--muted); font-size:13px; margin-bottom:22px; }
-  .event-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:16px; }
-  .event-head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:14px; }
-  .teams { font-size:16px; font-weight:600; }
-  .kickoff { color:var(--muted); font-size:12px; }
-  .outcomes { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
-  .outcome { background:#0d1420; border:1px solid var(--border); border-radius:10px; padding:12px; }
-  .outcome .name { font-size:12px; color:var(--muted); margin-bottom:6px; }
-  .outcome .price { font-size:22px; font-weight:700; color:var(--green); }
-  .outcome .book { font-size:11px; color:var(--muted); margin-top:4px; }
-  .outcome .edge { font-size:11px; margin-top:6px; display:inline-block; padding:2px 7px; border-radius:10px; }
-  .edge.pos { background:rgba(46,230,166,.15); color:var(--green); }
-  .edge.neg { background:rgba(240,87,93,.1); color:#f0575d; }
-  .allprices { margin-top:10px; font-size:11px; color:var(--muted); }
-  .compliance { background:#171308; border:1px solid #3a3115; color:#e8c766; font-size:12px; border-radius:10px; padding:14px 16px; margin-top:24px; line-height:1.6; }
-  .badge18 { display:inline-block; background:#e8c766; color:#171308; font-weight:700; border-radius:4px; padding:1px 7px; margin-right:6px; font-size:11px; }
-  .status { color:var(--muted); font-size:12px; margin-bottom:14px; }
-  .status.live { color:var(--green); }
-  .bet-btn { display:inline-block; margin-top:8px; background:var(--accent); color:#fff; text-decoration:none; font-size:12px; font-weight:600; padding:6px 10px; border-radius:7px; }
-  .bet-btn:hover { opacity:.88; }
-
-  /* --- Responsive: tablet and down --- */
-  @media (max-width: 760px) {
-    .wrap { padding:20px 16px 48px; }
-    h1 { font-size:18px; }
-    .outcomes { grid-template-columns:1fr 1fr; }
-  }
-
-  /* --- Responsive: phones --- */
-  @media (max-width: 520px) {
-    .wrap { padding:16px 12px 40px; }
-    header { flex-wrap:wrap; gap:4px; }
-    h1 { font-size:17px; }
-    .event-card { padding:14px; border-radius:12px; }
-    .event-head { flex-direction:column; align-items:flex-start; gap:2px; margin-bottom:12px; }
-    .teams { font-size:15px; }
-    .outcomes { grid-template-columns:1fr; gap:10px; }
-    .outcome { padding:14px; }
-    .outcome .price { font-size:24px; }
-    .bet-btn { display:block; text-align:center; padding:11px 10px; font-size:13px; margin-top:10px; }
-    .allprices { line-height:1.6; }
-    .compliance { padding:12px 14px; font-size:11px; }
-  }
-</style>
+<link rel="stylesheet" href="/css/site.css">
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1><span class="logo"></span> OddsView UK</h1>
-    <div style="color:var(--muted); font-size:12px;">Premier League</div>
-  </header>
-  <div class="sub">Best live prices across UK-licensed bookmakers</div>
-  <div class="sub" style="margin-top:-16px;">OddsView UK may earn a commission when you click through to a bookmaker.</div>
-  <div class="status" id="dataStatus">Loading odds…</div>
 
-  <div id="events"></div>
+<header class="topnav">
+  <div class="topnav-inner">
+    <a class="brand" href="/"><span class="logo"></span> OddsView UK</a>
+    <nav class="navlinks">
+      <a href="/" class="active">Home</a>
+      <a href="/football.html">Football</a>
+      <a href="/tennis.html">Tennis</a>
+      <a href="/basketball.html">Basketball</a>
+      <a href="/horse-racing.html">Horse Racing</a>
+      <a href="/analysis.html">How It Works</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="hero">
+    <h1>Find the best UK bookmaker price, every time</h1>
+    <p>OddsView UK compares live prices across Gambling Commission-licensed bookmakers so you never bet at a worse price than you had to.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="n" id="statBookies">25+</div><div class="l">Licensed bookmakers compared</div></div>
+      <div class="hero-stat"><div class="n" id="statFixtures">—</div><div class="l">Fixtures live right now</div></div>
+      <div class="hero-stat"><div class="n">18+</div><div class="l">Age restricted</div></div>
+    </div>
+  </div>
+
+  <div class="section-title">Browse by category</div>
+  <div class="section-sub">Football is live with real-time prices. Other categories are wired up and waiting on provider API access — see <a href="/analysis.html" style="color:var(--accent);">How It Works</a> for the method behind every number.</div>
+  <div class="cat-grid">
+    <a class="cat-card" href="/football.html">
+      <span class="emoji">⚽</span>
+      <div class="name">Football</div>
+      <div class="status live">● Live data</div>
+    </a>
+    <a class="cat-card" href="/tennis.html">
+      <span class="emoji">🎾</span>
+      <div class="name">Tennis</div>
+      <div class="status soon">○ API pending</div>
+    </a>
+    <a class="cat-card" href="/basketball.html">
+      <span class="emoji">🏀</span>
+      <div class="name">Basketball</div>
+      <div class="status soon">○ API pending</div>
+    </a>
+    <a class="cat-card" href="/horse-racing.html">
+      <span class="emoji">🐎</span>
+      <div class="name">Horse Racing</div>
+      <div class="status soon">○ API pending</div>
+    </a>
+  </div>
+
+  <div class="section-title">Today's best prices</div>
+  <div class="section-sub">A preview from Football — the full list is on the <a href="/football.html" style="color:var(--accent);">Football</a> page.</div>
+  <div id="preview"></div>
 
   <div class="compliance" id="complianceBox">
     <span class="badge18">18+</span> Loading responsible-gambling notice…
   </div>
+  <div class="sitefooter">OddsView UK is an independent odds-comparison service and is not a betting operator.</div>
 </div>
 
+<script src="/js/common.js"></script>
 <script>
-// Every outbound bet link routes through our own /api/click redirect rather than
-// linking straight to the bookmaker — this is what lets us log which bookmaker,
-// fixture and outcome a click came from, which you need for both affiliate
-// attribution and for working out which operators/markets actually convert.
-function clickUrl(bookmaker, fixtureId, outcome) {
-  const params = new URLSearchParams({ bookmaker, fixtureId: fixtureId || '', outcome: outcome || '' });
-  return `/api/click?${params}`;
-}
-
-async function loadOdds() {
+async function loadPreview() {
   try {
     const res = await fetch('/api/odds/soccer_epl');
     const events = await res.json();
-    const statusEl = document.getElementById('dataStatus');
-    statusEl.textContent = events.length ? `${events.length} fixture(s) loaded — live best prices below` : 'No fixtures available right now';
-    statusEl.classList.add('live');
+    document.getElementById('statFixtures').textContent = events.length;
 
-    const container = document.getElementById('events');
-    container.innerHTML = events.map(ev => `
+    const preview = events.slice(0, 2);
+    document.getElementById('preview').innerHTML = preview.length ? preview.map(ev => `
       <div class="event-card">
         <div class="event-head">
           <div class="teams">${ev.homeTeam} vs ${ev.awayTeam}</div>
@@ -107,29 +92,16 @@ async function loadOdds() {
               <div class="book">${o.bestBookmaker}</div>
               <span class="edge ${o.edgePercent >= 0 ? 'pos' : 'neg'}">${o.edgePercent >= 0 ? '+' : ''}${o.edgePercent.toFixed(1)}% vs consensus</span>
               <a class="bet-btn" href="${clickUrl(o.bestBookmaker, ev.id, o.outcome)}" target="_blank" rel="nofollow sponsored noopener">Bet at ${o.bestBookmaker} →</a>
-              <div class="allprices">${o.allPrices.map(a => `${a.bookmaker}: ${a.price.toFixed(2)}`).join(' · ')}</div>
             </div>
           `).join('')}
         </div>
       </div>
-    `).join('');
+    `).join('') : `<div class="empty-state"><span class="big">📭</span>No fixtures available right now — check back soon.</div>`;
   } catch (err) {
-    document.getElementById('dataStatus').textContent = 'Could not load odds: ' + err.message;
+    document.getElementById('preview').innerHTML = `<div class="empty-state">Could not load odds: ${err.message}</div>`;
   }
 }
-
-async function loadCompliance() {
-  try {
-    const res = await fetch('/api/compliance-notice');
-    const data = await res.json();
-    document.getElementById('complianceBox').innerHTML = `<span class="badge18">18+</span> ${data.notice}`;
-  } catch (err) {
-    // fail quietly, compliance box keeps its default text
-  }
-}
-
-loadOdds();
-loadCompliance();
+loadPreview();
 </script>
 </body>
 </html>

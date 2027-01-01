@@ -1,0 +1,103 @@
+:root { --bg:#0a0e14; --panel:#121823; --panel2:#0d1420; --border:#1f2a3a; --text:#e9edf4; --muted:#8a95a8; --green:#2ee6a6; --accent:#4f8cff; --red:#f0575d; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system, Inter, Segoe UI, sans-serif; }
+a { color:inherit; }
+.wrap { max-width:1080px; margin:0 auto; padding:0 24px 60px; }
+
+/* --- Top nav (shared across every page) --- */
+.topnav { position:sticky; top:0; z-index:10; background:rgba(10,14,20,.92); backdrop-filter:blur(6px); border-bottom:1px solid var(--border); }
+.topnav-inner { max-width:1080px; margin:0 auto; padding:14px 24px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+.brand { font-size:17px; font-weight:700; display:flex; align-items:center; gap:9px; text-decoration:none; }
+.logo { width:26px; height:26px; border-radius:7px; background:linear-gradient(135deg,var(--accent),var(--green)); flex-shrink:0; }
+.navlinks { display:flex; gap:4px; flex-wrap:wrap; }
+.navlinks a { text-decoration:none; color:var(--muted); font-size:13px; font-weight:600; padding:7px 12px; border-radius:8px; }
+.navlinks a:hover { color:var(--text); background:var(--panel); }
+.navlinks a.active { color:var(--text); background:var(--panel); }
+
+/* --- Hero (homepage) --- */
+.hero { padding:56px 0 36px; text-align:center; }
+.hero h1 { font-size:clamp(28px,5vw,44px); margin:0 0 14px; line-height:1.15; }
+.hero p { color:var(--muted); font-size:16px; max-width:560px; margin:0 auto 26px; line-height:1.55; }
+.hero-stats { display:flex; justify-content:center; gap:32px; flex-wrap:wrap; margin-top:8px; }
+.hero-stat { text-align:center; }
+.hero-stat .n { font-size:24px; font-weight:700; color:var(--green); }
+.hero-stat .l { font-size:12px; color:var(--muted); margin-top:2px; }
+
+/* --- Category grid (homepage) --- */
+.section-title { font-size:20px; font-weight:700; margin:48px 0 16px; }
+.section-sub { color:var(--muted); font-size:13px; margin-top:-12px; margin-bottom:20px; }
+.cat-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+.cat-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:20px; text-decoration:none; display:block; transition:border-color .15s; }
+.cat-card:hover { border-color:var(--accent); }
+.cat-card .emoji { font-size:26px; margin-bottom:10px; display:block; }
+.cat-card .name { font-weight:700; font-size:15px; margin-bottom:4px; }
+.cat-card .status { font-size:11px; color:var(--muted); }
+.cat-card .status.live { color:var(--green); }
+.cat-card .status.soon { color:#e8c766; }
+
+/* --- Fixture / odds grid (category pages) --- */
+.sub { color:var(--muted); font-size:13px; margin-bottom:22px; }
+.event-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:16px; }
+.event-head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:14px; }
+.teams { font-size:16px; font-weight:600; }
+.kickoff { color:var(--muted); font-size:12px; }
+.outcomes { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.outcome { background:var(--panel2); border:1px solid var(--border); border-radius:10px; padding:12px; }
+.outcome .name { font-size:12px; color:var(--muted); margin-bottom:6px; }
+.outcome .price { font-size:22px; font-weight:700; color:var(--green); }
+.outcome .book { font-size:11px; color:var(--muted); margin-top:4px; }
+.outcome .edge { font-size:11px; margin-top:6px; display:inline-block; padding:2px 7px; border-radius:10px; }
+.edge.pos { background:rgba(46,230,166,.15); color:var(--green); }
+.edge.neg { background:rgba(240,87,93,.1); color:var(--red); }
+.allprices { margin-top:10px; font-size:11px; color:var(--muted); }
+.bet-btn { display:inline-block; margin-top:8px; background:var(--accent); color:#fff; text-decoration:none; font-size:12px; font-weight:600; padding:6px 10px; border-radius:7px; }
+.bet-btn:hover { opacity:.88; }
+.status { color:var(--muted); font-size:12px; margin-bottom:14px; }
+.status.live { color:var(--green); }
+.empty-state { background:var(--panel); border:1px dashed var(--border); border-radius:14px; padding:32px 20px; text-align:center; color:var(--muted); font-size:13px; }
+.empty-state .big { font-size:28px; display:block; margin-bottom:10px; }
+
+/* --- Analysis page --- */
+.analysis-controls { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:24px; }
+.analysis-controls select { background:var(--panel); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:9px 12px; font-size:13px; }
+.chart-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:20px 20px 10px; margin-bottom:20px; }
+.chart-card h3 { margin:0 0 4px; font-size:14px; }
+.chart-card .chart-note { color:var(--muted); font-size:12px; margin-bottom:14px; }
+.bar-row { display:flex; align-items:center; gap:10px; margin-bottom:8px; font-size:12px; }
+.bar-row .label { width:92px; flex-shrink:0; color:var(--muted); text-align:right; }
+.bar-row .track { flex:1; background:var(--panel2); border-radius:6px; overflow:hidden; height:20px; position:relative; }
+.bar-row .fill { height:100%; border-radius:6px; display:flex; align-items:center; justify-content:flex-end; padding-right:6px; color:#05130e; font-weight:700; font-size:11px; white-space:nowrap; }
+.math-box { background:var(--panel2); border:1px solid var(--border); border-radius:10px; padding:14px 16px; font-size:13px; line-height:1.7; margin-top:8px; }
+.math-box code { background:#0a0e14; padding:1px 6px; border-radius:5px; font-size:12px; color:var(--green); }
+
+/* --- Footer compliance box (shared) --- */
+.compliance { background:#171308; border:1px solid #3a3115; color:#e8c766; font-size:12px; border-radius:10px; padding:14px 16px; margin-top:32px; line-height:1.6; }
+.badge18 { display:inline-block; background:#e8c766; color:#171308; font-weight:700; border-radius:4px; padding:1px 7px; margin-right:6px; font-size:11px; }
+.sitefooter { text-align:center; color:var(--muted); font-size:11px; margin-top:18px; }
+
+/* --- Responsive: tablet --- */
+@media (max-width: 760px) {
+  .wrap { padding:0 16px 48px; }
+  .cat-grid { grid-template-columns:1fr 1fr; }
+  .outcomes { grid-template-columns:1fr 1fr; }
+  .hero { padding:40px 0 28px; }
+}
+
+/* --- Responsive: phone --- */
+@media (max-width: 520px) {
+  .wrap { padding:0 12px 40px; }
+  .topnav-inner { padding:12px 16px; }
+  .navlinks { width:100%; justify-content:flex-start; overflow-x:auto; }
+  .navlinks a { padding:6px 10px; font-size:12px; white-space:nowrap; }
+  .cat-grid { grid-template-columns:1fr 1fr; gap:10px; }
+  .cat-card { padding:14px; }
+  .event-card { padding:14px; border-radius:12px; }
+  .event-head { flex-direction:column; align-items:flex-start; gap:2px; margin-bottom:12px; }
+  .teams { font-size:15px; }
+  .outcomes { grid-template-columns:1fr; gap:10px; }
+  .outcome { padding:14px; }
+  .outcome .price { font-size:24px; }
+  .bet-btn { display:block; text-align:center; padding:11px 10px; font-size:13px; margin-top:10px; }
+  .compliance { padding:12px 14px; font-size:11px; }
+  .bar-row .label { width:72px; font-size:11px; }
+}
